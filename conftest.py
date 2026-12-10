@@ -1,5 +1,6 @@
 import pytest
-from helpers import generate_random_email, create_user, DEFAULT_PASSWORD
+import requests
+from helpers import BASE_URL, generate_random_email, create_user, DEFAULT_PASSWORD, delete_user
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.firefox.options import Options as FirefoxOptions
@@ -23,4 +24,13 @@ def driver(request):
 def test_user():
     email = generate_random_email()
     create_user(email)
-    return {"email": email, "password": DEFAULT_PASSWORD}
+    
+    login_response = requests.post(
+        f"{BASE_URL}/auth/login",  # <-- Используем BASE_URL
+        json={"email": email, "password": DEFAULT_PASSWORD}
+    )
+    token = login_response.json()["accessToken"]
+    
+    yield {"email": email, "password": DEFAULT_PASSWORD}
+    
+    delete_user(token)

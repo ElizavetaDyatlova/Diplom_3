@@ -15,3 +15,9 @@ def create_user(email, password=DEFAULT_PASSWORD, name=DEFAULT_NAME):
     payload = {"email": email, "password": password, "name": name}
     response = requests.post(f"{BASE_URL}/auth/register", json=payload)
     return response
+
+def delete_user(token):
+    """Удаляет пользователя по токену"""
+    headers = {"Authorization": token}
+    response = requests.delete(f"{BASE_URL}/auth/user", headers=headers)
+    return response
