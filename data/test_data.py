@@ -1,0 +1,2 @@
+DEFAULT_PASSWORD = "password123"
+DEFAULT_NAME = "Test User"
