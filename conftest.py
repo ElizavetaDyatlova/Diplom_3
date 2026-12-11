@@ -1,6 +1,8 @@
 import pytest
 import requests
-from helpers import BASE_URL, generate_random_email, create_user, DEFAULT_PASSWORD, delete_user
+from helpers import generate_random_email, create_user, login_user, delete_user
+from data.urls import UI_BASE_URL
+from data.test_data import DEFAULT_PASSWORD, DEFAULT_NAME
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.firefox.options import Options as FirefoxOptions
@@ -23,12 +25,9 @@ def driver(request):
 @pytest.fixture
 def test_user():
     email = generate_random_email()
-    create_user(email)
+    create_user(email, DEFAULT_PASSWORD, DEFAULT_NAME)
     
-    login_response = requests.post(
-        f"{BASE_URL}/auth/login",  # <-- Используем BASE_URL
-        json={"email": email, "password": DEFAULT_PASSWORD}
-    )
+    login_response = login_user(email, DEFAULT_PASSWORD)
     token = login_response.json()["accessToken"]
     
     yield {"email": email, "password": DEFAULT_PASSWORD}
